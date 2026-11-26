@@ -66,6 +66,7 @@ public abstract class AbstractIntegrationTest {
         jdbc.update("DELETE FROM ledger_transactions ORDER BY ledger_transaction_id DESC");
         jdbc.update("DELETE FROM refresh_tokens");
         jdbc.update("DELETE FROM accounts where fk_user_id IS NOT NULL");
+        jdbc.update("DELETE FROM idempotency_keys");
         jdbc.update("DELETE FROM user_credentials");
         jdbc.update("DELETE FROM users");
         jdbc.update("UPDATE accounts SET balance_minor = 0, status = 'ACTIVE' WHERE fk_user_id IS NULL");
