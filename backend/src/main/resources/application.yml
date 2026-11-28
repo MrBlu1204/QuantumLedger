@@ -39,6 +39,8 @@ app:
     retry:
       max-attempts: 5
       base-delay-ms: 50
+  idempotency:
+    ttl: 24h
 
 logging:
   level:
