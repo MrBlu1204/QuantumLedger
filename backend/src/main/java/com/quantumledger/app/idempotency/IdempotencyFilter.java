@@ -57,9 +57,13 @@ public class IdempotencyFilter extends OncePerRequestFilter {
 
         //logger.warn("IDEM key=" + key + " userId=" + userId);
 
-        //will make the header required; for now no header means "behave as before"
-        if( key == null || userId == null ) {
+        if (userId == null) {                       // not logged in: security answers with 401
             chain.doFilter(request, response);
+            return;
+        }
+        if (key == null) {
+            writeError(response, 400, "MISSING_IDEMPOTENCY_KEY",
+                    "The Idempotency-Key header is required for this request");
             return;
         }
 

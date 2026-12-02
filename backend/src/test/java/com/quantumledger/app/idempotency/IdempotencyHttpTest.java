@@ -214,4 +214,27 @@ class IdempotencyHttpTest extends AbstractIntegrationTest {
         assertEquals("INVALID_IDEMPOTENCY_KEY", field(response.body(), "error"));
         assertEquals(0, countTransfers());
     }
+
+    @Test
+    void missingKeyIsRejectedOnTransfers() throws Exception {
+        TestUser asha = registerAndLogin("Asha");
+        TestUser ravi = registerAndLogin("Ravi");
+        fund(walletOf(asha), 100_000);
+
+        HttpResponse<String> response = transfer(asha, ravi, 5_000, null);
+
+        assertEquals(400, response.statusCode(), response.body());
+        assertEquals("MISSING_IDEMPOTENCY_KEY", field(response.body(), "error"));
+        assertEquals(0, countTransfers());
+        assertEquals(100_000, balanceOf(walletOf(asha)));
+    }
+
+    @Test
+    void missingTokenStillGives401NotMissingKey() throws Exception {
+        HttpResponse<String> response = post("/api/v1/transfers",
+                "{\"receiverPhone\":\"8000000000\",\"amountMinor\":5000}", null, null);
+
+        assertEquals(401, response.statusCode());
+    }
+
 }

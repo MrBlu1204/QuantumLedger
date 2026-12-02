@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
@@ -51,6 +52,7 @@ class TransferHttpTest extends AbstractIntegrationTest {
 
         if(brearer != null){
             request.header("Authorization", "Bearer " + brearer);
+            request.header("Idempotency-Key", UUID.randomUUID().toString());
         }
 
         return client.send(request.build(), HttpResponse.BodyHandlers.ofString());

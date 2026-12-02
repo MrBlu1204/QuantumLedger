@@ -188,4 +188,15 @@ class IdempotencyAddMoneyHttpTest extends AbstractIntegrationTest {
         assertEquals(1, countAddMoneyRows());
     }
 
+    @Test
+    void missingKeyIsRejectedOnAddMoney() throws Exception {
+        TestUser asha = registerAndLogin("Asha");
+
+        HttpResponse<String> response = addMoney(asha, 50_000, "asha@upi", null);
+
+        assertEquals(400, response.statusCode(), response.body());
+        assertEquals("MISSING_IDEMPOTENCY_KEY", field(response.body(), "error"));
+        assertEquals(0, countAddMoneyRows());
+    }
+
 }
