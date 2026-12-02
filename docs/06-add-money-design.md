@@ -70,7 +70,7 @@ AddMoneyRequestTest 5, AddMoneyRecorderTest 6 (including 8-thread settlement), A
 ## Known limitations (with fixing phase)
 | Limitation | Fix |
 |---|---|
-| A client retry after a lost response credits twice (no Idempotency-Key) | Phase 5 |
+| A client retry after a lost response credits twice (no Idempotency-Key)  A client retry after a lost response credits twice | Fixed in Phase 5, see 07-idempotency-design.md |
 | PENDING requests are never resolved automatically (no status-check job or webhook) | Later, with events and ops tooling |
 | Money collected but wallet cannot be credited (for example frozen) leaves the request PENDING or returns ACCOUNT_FROZEN: needs refund or manual review | Phase 10 (fraud/support) |
 | If settlement gives up, the provider's reference is only in the log; recovery uses requestRef | With the status-check job |
