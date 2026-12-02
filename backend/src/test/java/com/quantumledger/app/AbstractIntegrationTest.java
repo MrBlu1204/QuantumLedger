@@ -47,6 +47,7 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.datasource.hikari.maximum-pool-size",() -> "60");
         registry.add("spring.datasource.hikari.minimum-idle",() -> "5");
         registry.add("app.reconciliation.enabled", () -> "false");
+        registry.add("app.idempotency.cleanup.enabled", () -> "false");
 
     }
 

@@ -41,6 +41,10 @@ app:
       base-delay-ms: 50
   idempotency:
     ttl: 24h
+    cleanup:
+      enabled: true
+      cron: "0 15 * * * *"          #every hour at :15, away from reconciliation at :00
+      batch-size: 1000
 
 logging:
   level:

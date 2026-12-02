@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/backend/src/main/java/com/quantumledger/app/idempotency/IdempotencyKeyRepository.java" value="73c1fb8f-58f4-4bec-8a6c-d50459ef71e2" />
+  </component>
+</project>
