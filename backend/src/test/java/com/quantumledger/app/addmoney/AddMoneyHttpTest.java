@@ -11,6 +11,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -44,9 +45,13 @@ class AddMoneyHttpTest extends AbstractIntegrationTest {
     }
 
     private HttpResponse<String> post(String path, String json, String bearer) throws Exception {
-        return send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(json)), bearer);
+                .POST(HttpRequest.BodyPublishers.ofString(json));
+        if (bearer != null) {
+            request.header("Idempotency-Key", UUID.randomUUID().toString());   // each call = a new request
+        }
+        return send(request, bearer);
     }
 
     private HttpResponse<String> get(String path, String bearer) throws Exception {

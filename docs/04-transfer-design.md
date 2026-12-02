@@ -31,7 +31,7 @@ The sender is always taken from the token. There is no senderId in the request.
 min 100 paise, max 10,000,000 paise, retry 3 attempts, base delay 50 ms.
 
 ### Known limitations (deliberate, with the phase that fixes each)
-- Not idempotent: a client retry after a lost response pays twice. -> Phase 5, Idempotency-Key.
+- Not idempotent: a client retry after a lost response pays twice. -> Phase 5, Idempotency-Key. - Fixed : see 07-idempotency-design.md (Idempotency-Key header).
 - Failed attempts are not stored. -> Phase 10, audit and fraud tables.
 - Receiver's user status is checked before locking; account status is checked under the lock.
   Blocking a user will also freeze their accounts in one transaction. -> Phase 9.

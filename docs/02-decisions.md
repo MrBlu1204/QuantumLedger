@@ -156,6 +156,22 @@
 - When retries run out, the request stays PENDING and the client gets a 202. 
 - TransferFacade now uses the same class.
 
+## 025 — Idempotency keys: MySQL is the source of truth
+- Clients send an Idempotency-Key header. A request is identified by (user, key) and fingerprinted by SHA-256 of method + path + body.
+- Table idempotency_keys (V12) with UNIQUE (fk_user_id, idempotency_key). Status is IN_PROGRESS or COMPLETED, and a check constraint ties COMPLETED to a stored response.
+- A key is claimed by inserting first and catching the duplicate-key error, never by read-then-insert: the database picks the single winner.
+- Outcomes: STARTED, REPLAY (same request, already completed), IN_PROGRESS (409), MISMATCH (different request, 422).
+- Redis is not used here: correctness never depends on a cache. Redis comes in for rate limiting (Day 10).
+- Keys expire after app.idempotency.ttl (24h). An expired key is replaced on the next claim, and an hourly batched job removes the rest.
+
+## 026 — Idempotency is applied by a servlet filter after JWT authentication
+- IdempotencyFilter is not a bean: SecurityConfig adds it right after BearerTokenAuthenticationFilter. It guards POST on a list of paths (/api/v1/transfers and /api/v1/accounts/*/add-money). A new endpoint means a new path and no controller change. Patterns must start with "/" (checked at startup).
+- The header is required on those paths for logged-in users (400 MISSING_IDEMPOTENCY_KEY). Anonymous callers still get 401.
+- The response (status + body) is stored for every outcome except 400 and 503, which release the key because nothing happened. Declined and rejected results, and unexpected 500s, are replayed. A new attempt needs a new key.
+- If an exception escapes the filter chain, the outcome is unknown: the key stays IN_PROGRESS (retries get 409) rather than risk a second payment.
+- The response is stored before it is sent, so the client never sees an answer the server cannot replay.
+- Rejected alternatives: logic in each controller (repeated code), HandlerInterceptor (cannot replace the response), AOP aspect (runs before GlobalExceptionHandler, so mapped errors are missed).
+
 
 ### Known limitations (deliberate, with the phase that fixes each)
 - GET /api/v1/accounts/me assumes one wallet; becomes a list endpoint when a second wallet is added.
@@ -165,3 +181,5 @@
 - No code coverage or static analysis in CI yet.
 - Docker Hub pulls of mysql:8.4 could hit rate limits on busy shared runners.
 - CI builds and tests only; it does not deploy. -> Phase 13.
+- A key left IN_PROGRESS by a crash blocks retries until its TTL (24h) and is then deleted, so a very late retry could run again. Needs the status-check/recovery job.
+- Idempotency covers only the path list in SecurityConfig; the filter reads the whole body in memory (money bodies are tiny).
